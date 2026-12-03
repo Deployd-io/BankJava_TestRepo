@@ -38,11 +38,11 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(text, true); // Set the second parameter to true to send HTML content
             mailSender.send(message);
 
-            log.info("Sent email to {}", to);
+            log.info("Sent email to {}", to == null ? null : to.replaceAll("(?<=.).(?=[^@]*@)", "*"));
             future.complete(null);
 
         } catch (MessagingException | MailException e) {
-            log.error("Failed to send email to {}", to, e);
+            log.error("Failed to send email to {}", to == null ? null : to.replaceAll("(?<=.).(?=[^@]*@)", "*"), e);
             future.completeExceptionally(e);
         }
 
@@ -127,7 +127,7 @@ public class EmailServiceImpl implements EmailService {
 
             mailSender.send(message);
         } catch (MessagingException e) {
-            log.error("Failed to send email to {}", to, e);
+            log.error("Failed to send email to {}", to == null ? null : to.replaceAll("(?<=.).(?=[^@]*@)", "*"), e);
         }
     }
 
