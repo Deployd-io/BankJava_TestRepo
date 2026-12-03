@@ -52,6 +52,7 @@ public class DashboardController {
         val accountNumber = LoggedinUser.getAccountNumber();
         log.debug("getAccountSummary(): accountNumber → {}", accountNumber);
         val summary = dashboardService.getAccountDetails(accountNumber);
+		log.debug("getAccountSummary(): summary → {}", summary);
         log.info("Account summary request finished");
         return ResponseEntity.ok(JsonUtil.toJson(summary));
     }
