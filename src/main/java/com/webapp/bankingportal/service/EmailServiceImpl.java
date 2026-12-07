@@ -12,40 +12,55 @@ import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 
 import lombok.val;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class EmailServiceImpl implements EmailService {
+	private static final Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
     private final JavaMailSender mailSender;
 
     public EmailServiceImpl(JavaMailSender mailSender) {
+		log.error(">>> Entering EmailServiceImpl(mailSender={})", mailSender);
         this.mailSender = mailSender;
+		log.debug("EmailServiceImpl(mailSender={}): this.mailSender → {}", mailSender, this.mailSender);
+        log.warn("<<< Exiting EmailServiceImpl(mailSender={})", mailSender);
     }
 
     @Override
     @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String text) {
+		log.error(">>> Entering sendEmail(to=<redacted>,subject={},text=<redacted>)", subject);
         val future = new CompletableFuture<Void>();
 
+		log.error("sendEmail(to=<redacted>,subject={},text=<redacted>): future → {}", subject, future);
         try {
             val message = mailSender.createMimeMessage();
+			log.error("sendEmail(to=<redacted>,subject={},text=<redacted>): message → <redacted>", subject);
             val helper = new MimeMessageHelper(message, true);
+			log.error("sendEmail(to=<redacted>,subject={},text=<redacted>): helper → {}", subject, helper);
             helper.setTo(to);
             // From address is automatically set by Spring Boot based on your properties
             helper.setSubject(subject);
             helper.setText(text, true); // Set the second parameter to true to send HTML content
+			log.debug("sendEmail(to=<redacted>,subject={},text=<redacted>): helper → {}", subject, helper);
             mailSender.send(message);
 
             future.complete(null);
 
         } catch (MessagingException | MailException e) {
+			log.error("Exception in sendEmail(to=<redacted>,subject={},text=<redacted>): {}", subject, e.getMessage(), e);
             future.completeExceptionally(e);
         }
 
+		log.warn("<<< Exiting sendEmail(to=<redacted>,subject={},text=<redacted>)", subject);
         return future;
     }
 
     @Override
     public String getLoginEmailTemplate(String name, String loginTime, String loginLocation) {
+		log.error(">>> Entering getLoginEmailTemplate(name={},loginTime={},loginLocation={})", name, loginTime, loginLocation);
+		log.warn("<<< Exiting getLoginEmailTemplate(name={},loginTime={},loginLocation={})", name, loginTime, loginLocation);
         return "<div style=\"font-family: Helvetica, Arial, sans-serif; min-width: 320px; max-width: 1000px; margin: 0 auto; overflow: auto; line-height: 2; background-color: #f1f1f1; padding: 20px;\">"
                 + "<div style=\"margin: 50px auto; width: 100%; max-width: 600px; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);\">"
                 + "<div style=\"border-bottom: 1px solid #ddd; padding-bottom: 10px; text-align: center;\">"
@@ -72,6 +87,8 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public String getOtpLoginEmailTemplate(String name, String accountNumber, String otp) {
+		log.error(">>> Entering getOtpLoginEmailTemplate(name={},accountNumber=<redacted>,otp=<redacted>)", name);
+		log.warn("<<< Exiting getOtpLoginEmailTemplate(name={},accountNumber=<redacted>,otp=<redacted>)", name);
         return "<div style=\"font-family: Helvetica, Arial, sans-serif; min-width: 320px; max-width: 1000px; margin: 0 auto; overflow: auto; line-height: 2; background-color: #f1f1f1; padding: 20px;\">"
                 + "<div style=\"margin: 50px auto; width: 100%; max-width: 600px; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);\">"
                 + "<div style=\"border-bottom: 1px solid #ddd; padding-bottom: 10px; text-align: center;\">"
@@ -97,6 +114,8 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public String getBankStatementEmailTemplate(String name, String statementText) {
+		log.error(">>> Entering getBankStatementEmailTemplate(name={},statementText={})", name, statementText);
+		log.warn("<<< Exiting getBankStatementEmailTemplate(name={},statementText={})", name, statementText);
          return "<div style=\"font-family: Arial, sans-serif; padding: 20px;\">" +
                 "<h2>Bank Statement</h2>" +
                 "<p>Dear " + name + ",</p>" +
@@ -109,20 +128,27 @@ public class EmailServiceImpl implements EmailService {
     }
 
     public void sendEmailWithAttachment(String to, String subject, String text, String attachmentFilePath) {
+		log.error(">>> Entering sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={})", subject, attachmentFilePath);
         try {
             val message = mailSender.createMimeMessage();
+			log.error("sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={}): message → <redacted>", subject, attachmentFilePath);
             val helper = new MimeMessageHelper(message, true);
+			log.error("sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={}): helper → {}", subject, attachmentFilePath, helper);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(text, true); // Set the second parameter to true to send HTML content
+			log.debug("sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={}): helper → {}", subject, attachmentFilePath, helper);
 
             // Add an attachment to the email
             val attachmentFile = new File(attachmentFilePath);
+			log.error("sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={}): attachmentFile → {}", subject, attachmentFilePath, attachmentFile);
             helper.addAttachment(attachmentFile.getName(), attachmentFile);
 
             mailSender.send(message);
         } catch (MessagingException e) {
+		log.error("Exception in sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={}): {}", subject, attachmentFilePath, e.getMessage(), e);
         }
+		log.warn("<<< Exiting sendEmailWithAttachment(to=<redacted>,subject={},text=<redacted>,attachmentFilePath={})", subject, attachmentFilePath);
     }
 
 }
