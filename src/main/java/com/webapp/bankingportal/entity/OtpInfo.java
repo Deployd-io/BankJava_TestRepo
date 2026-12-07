@@ -39,6 +39,7 @@ private static final Logger log = LoggerFactory.getLogger(OtpInfo.class);
         this.otp = otp;
 		log.debug("OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={}): this.otp → <redacted>", generatedAt);
         this.generatedAt = generatedAt;
+		log.debug("OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={}): this.generatedAt → {}", generatedAt, this.generatedAt);
 		log.warn("<<< Exiting OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={})", generatedAt);
     }
 
