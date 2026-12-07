@@ -27,6 +27,7 @@ private static final Logger log = LoggerFactory.getLogger(AccountResponse.class)
 		log.debug("AccountResponse(account={}): accountType → {}", (account == null ? "null" : "[id=" + account.getId() + ", accountType=" + account.getAccountType() + ", accountStatus=" + account.getAccountStatus() + ", balance=" + account.getBalance() + ", branch=" + account.getBranch() + ", ifscCode=" + account.getIfscCode() + "]"), accountType);
 		log.debug("AccountResponse(account={}): branch → {}", (account == null ? "null" : "[id=" + account.getId() + ", accountType=" + account.getAccountType() + ", accountStatus=" + account.getAccountStatus() + ", balance=" + account.getBalance() + ", branch=" + account.getBranch() + ", ifscCode=" + account.getIfscCode() + "]"), branch);
         this.accountNumber = account.getAccountNumber();
+		log.debug("AccountResponse(account={}): accountNumber → <redacted>", (account == null ? "null" : "[id=" + account.getId() + ", accountType=" + account.getAccountType() + ", accountStatus=" + account.getAccountStatus() + ", balance=" + account.getBalance() + ", branch=" + account.getBranch() + ", ifscCode=" + account.getIfscCode() + "]"));
         this.balance = account.getBalance();
         this.accountType = account.getAccountType();
         this.branch = account.getBranch();
