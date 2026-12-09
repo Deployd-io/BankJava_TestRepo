@@ -12,9 +12,11 @@ import com.webapp.bankingportal.util.ApiMessages;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class DashboardServiceImpl implements DashboardService {
 @Autowired
     private final UserRepository userRepository;
@@ -23,21 +25,33 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public UserResponse getUserDetails(String accountNumber) {
+		log.error(">>> Entering getUserDetails(accountNumber=<redacted>)");
+        long start = System.currentTimeMillis();
         val user = userRepository.findByAccountAccountNumber(accountNumber)
                 .orElseThrow(() -> new NotFoundException(
                         String.format(ApiMessages.USER_NOT_FOUND_BY_ACCOUNT.getMessage(), accountNumber)));
+						log.error("getUserDetails(accountNumber)=<redacted>: find query executed in {} ms", (System.currentTimeMillis() - start));
 
-        return new UserResponse(user);
+        UserResponse result = new UserResponse(user);
+		log.warn("<<< Exiting getUserDetails(accountNumber=<redacted>)");
+        return result;
     }
 
     @Override
     public AccountResponse getAccountDetails(String accountNumber) {
+		log.error(">>> Entering getAccountDetails(accountNumber=<redacted>)");
+        long start = System.currentTimeMillis();
         val account = accountRepository.findByAccountNumber(accountNumber);
         if (account == null) {
+			log.error("Throwing NotFoundException from getAccountDetails(accountNumber=<redacted>)");
             throw new NotFoundException(String.format(ApiMessages.USER_NOT_FOUND_BY_ACCOUNT.getMessage(), accountNumber));
         }
+		log.error("getAccountDetails(accountNumber)=<redacted>: find query executed in {} ms", (System.currentTimeMillis() - start));
+		log.error("getAccountDetails(accountNumber=<redacted>): account → <redacted>");
 
-        return new AccountResponse(account);
+        AccountResponse result = new AccountResponse(account);
+		log.warn("<<< Exiting getAccountDetails(accountNumber=<redacted>)");
+        return result;
     }
 
 }

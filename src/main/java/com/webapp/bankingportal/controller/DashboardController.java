@@ -12,26 +12,38 @@ import com.webapp.bankingportal.util.LoggedinUser;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
+@Slf4j
 public class DashboardController {
 
     private final DashboardService dashboardService;
 
     @GetMapping("/user")
     public ResponseEntity<String> getUserDetails() {
+		log.error(">>> Entering getUserDetails()");
         val accountNumber = LoggedinUser.getAccountNumber();
+		log.error("getUserDetails(): accountNumber → <redacted>");
         val userResponse = dashboardService.getUserDetails(accountNumber);
-        return ResponseEntity.ok(JsonUtil.toJson(userResponse));
+		log.error("getUserDetails(): userResponse → <redacted>");
+        ResponseEntity<String> result = ResponseEntity.ok(JsonUtil.toJson(userResponse));
+		log.warn("<<< Exiting getUserDetails() -> {}", result);
+        return result;
     }
 
     @GetMapping("/account")
     public ResponseEntity<String> getAccountDetails() {
+		log.error(">>> Entering getAccountDetails()");
         val accountNumber = LoggedinUser.getAccountNumber();
+		log.error("getAccountDetails(): accountNumber → <redacted>");
         val accountResponse = dashboardService.getAccountDetails(accountNumber);
-        return ResponseEntity.ok(JsonUtil.toJson(accountResponse));
+		log.error("getAccountDetails(): accountResponse → <redacted>");
+        ResponseEntity<String> result = ResponseEntity.ok(JsonUtil.toJson(accountResponse));
+		log.warn("<<< Exiting getAccountDetails() -> {}", result);
+        return result;
     }
 
 }
