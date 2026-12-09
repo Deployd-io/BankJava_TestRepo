@@ -10,10 +10,12 @@ import jakarta.persistence.Id;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Entity
 @NoArgsConstructor
 @Data
+@Slf4j
 public class OtpInfo {
 
     @Id
@@ -30,9 +32,14 @@ public class OtpInfo {
     private LocalDateTime generatedAt;
 
     public OtpInfo(String accountNumber, String otp, LocalDateTime generatedAt) {
+		log.error(">>> Entering OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={})", generatedAt);
         this.accountNumber = accountNumber;
+		log.debug("OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={}): this.accountNumber → <redacted>", generatedAt);
         this.otp = otp;
+		log.debug("OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={}): this.otp → <redacted>", generatedAt);
         this.generatedAt = generatedAt;
+		log.debug("OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={}): this.generatedAt → {}", generatedAt, this.generatedAt);
+        log.warn("<<< Exiting OtpInfo(accountNumber=<redacted>,otp=<redacted>,generatedAt={})", generatedAt);
     }
 
 }
