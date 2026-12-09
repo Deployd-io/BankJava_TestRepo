@@ -56,6 +56,7 @@ public class UserServiceImpl implements UserService {
         validationUtil.validateNewUser(user);
         encodePassword(user);
         val savedUser = saveUserWithAccount(user);
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.2.4-8.2.6] action=account.lifecycle outcome=success actor={} op=UserServiceImpl.registerUser", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
         return ResponseEntity.ok(JsonUtil.toJson(new UserResponse(savedUser)));
     }
 
@@ -65,6 +66,7 @@ public class UserServiceImpl implements UserService {
         val user = authenticateUser(loginRequest);
         sendLoginNotification(user, request.getRemoteAddr());
         val token = generateAndSaveToken(user.getAccount().getAccountNumber());
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=success actor={} source={} op=UserServiceImpl.login", (request.getUserPrincipal() == null ? null : request.getUserPrincipal().getName()), request.getRemoteAddr());
         return ResponseEntity.ok(String.format(ApiMessages.TOKEN_ISSUED_SUCCESS.getMessage(), token));
     }
 
@@ -101,6 +103,8 @@ public class UserServiceImpl implements UserService {
         try {
             user.setPassword(passwordEncoder.encode(newPassword));
             userRepository.save(user);
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=failure actor={} op=UserServiceImpl.resetPassword reason=Exception", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=success actor={} op=UserServiceImpl.resetPassword", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             return true;
         } catch (Exception e) {
             throw new PasswordResetException(ApiMessages.PASSWORD_RESET_FAILURE.getMessage(), e);
@@ -114,7 +118,9 @@ public class UserServiceImpl implements UserService {
         tokenService.invalidateToken(token);
 
         log.info("User logged out successfully {}", tokenService.getUsernameFromToken(token));
+		// SUGGESTED FIX (review before applying): log.info("User logged out successfully {}", ***.***(***))
 
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 8.2.8] action=session.end outcome=success actor={} op=UserServiceImpl.logout", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
         return new ModelAndView("redirect:/logout");
     }
 
@@ -168,6 +174,7 @@ public class UserServiceImpl implements UserService {
         val accountNumber = user.getAccount().getAccountNumber();
         authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(accountNumber, loginRequest.password()));
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=success actor={} op=UserServiceImpl.authenticateUser", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
         return user;
     }
 
@@ -206,8 +213,10 @@ public class UserServiceImpl implements UserService {
 
     private void validateOtp(User user, String otp) {
         if (!otpService.validateOTP(user.getAccount().getAccountNumber(), otp)) {
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 8.4.1-8.4.3 / 8.5.1] action=auth.mfa outcome=failure actor={} op=UserServiceImpl.validateOtp reason=UnauthorizedException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             throw new UnauthorizedException(ApiMessages.OTP_INVALID_ERROR.getMessage());
         }
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 8.4.1-8.4.3 / 8.5.1] action=auth.mfa outcome=success actor={} op=UserServiceImpl.validateOtp", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
     }
 
     private void updateUserDetails(User existingUser, User updatedUser) {

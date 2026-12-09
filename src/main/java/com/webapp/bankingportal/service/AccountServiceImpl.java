@@ -43,6 +43,7 @@ public class AccountServiceImpl implements AccountService {
         account.setAccountNumber(generateUniqueAccountNumber());
         account.setBalance(0.0);
         account.setUser(user);
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.2.4-8.2.6] action=account.lifecycle outcome=success actor={} op=createAccount", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
         return accountRepository.save(account);
     }
 
@@ -88,16 +89,20 @@ public class AccountServiceImpl implements AccountService {
     private void validatePassword(String accountNumber, String password) {
         val account = accountRepository.findByAccountNumber(accountNumber);
         if (account == null) {
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure actor={} op=validatePassword reason=NotFoundException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             throw new NotFoundException(ApiMessages.ACCOUNT_NOT_FOUND.getMessage());
         }
 
         if (password == null || password.isEmpty()) {
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure actor={} op=validatePassword reason=UnauthorizedExceptionecab5f", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             throw new UnauthorizedException(ApiMessages.PASSWORD_EMPTY_ERROR.getMessage());
         }
 
         if (!passwordEncoder.matches(password, account.getUser().getPassword())) {
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure actor={} op=validatePassword reason=UnauthorizedException1c4a34", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             throw new UnauthorizedException(ApiMessages.PASSWORD_INVALID_ERROR.getMessage());
         }
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=success actor={} op=validatePassword", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
     }
 
     @Override

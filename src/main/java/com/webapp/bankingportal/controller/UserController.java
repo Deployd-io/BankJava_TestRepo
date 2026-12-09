@@ -22,10 +22,12 @@ import com.webapp.bankingportal.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@Slf4j
 public class UserController {
 @Autowired
     private final UserService userService;
@@ -42,6 +44,7 @@ public class UserController {
             emailService.sendEmail(user.getEmail(), "Welcome to OneStopBank", emailBody);
         }
 
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.2.4-8.2.6] action=account.lifecycle outcome=success op=registerUser");
         return response;
     }
 
@@ -49,6 +52,7 @@ public class UserController {
     public ResponseEntity<String> login(@RequestBody LoginRequest loginRequest, HttpServletRequest request)
             throws InvalidTokenException {
 
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=unknown actor={} source={} op=login", (request.getUserPrincipal() == null ? null : request.getUserPrincipal().getName()), request.getRemoteAddr());
         return userService.login(loginRequest, request);
     }
 
@@ -73,6 +77,7 @@ public class UserController {
     public ModelAndView logout(@RequestHeader("Authorization") String token)
             throws InvalidTokenException {
 
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 8.2.8] action=session.end outcome=unknown op=logout");
         return userService.logout(token);
     }
 
