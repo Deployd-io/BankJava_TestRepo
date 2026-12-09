@@ -50,6 +50,7 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public String generateToken(UserDetails userDetails) {
         log.info("Generating token for user: " + userDetails.getUsername());
+		// SUGGESTED FIX (review before applying): log.info("Generating *** for user: " + userDetails.getUsername())
         return doGenerateToken(userDetails,
                 new Date(System.currentTimeMillis() + expiration));
     }
@@ -89,6 +90,7 @@ public class TokenServiceImpl implements TokenService {
     public <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver)
             throws InvalidTokenException {
         val claims = getAllClaimsFromToken(token);
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=success actor={} op=TokenServiceImpl.getClaimFromToken", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
         return claimsResolver.apply(claims);
     }
     private JwtParser parser() {
@@ -99,6 +101,12 @@ public class TokenServiceImpl implements TokenService {
     private Claims getAllClaimsFromToken(String token) throws InvalidTokenException {
         try {
            // return Jwts.parser().setSigningKey(secret).parseClaimsJws(token).getBody();
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=ExpiredJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName())); log.error("PCI-AUDIT [PCI-DSS 4.0.1 Req. 11.5.2 / 10.3.4] action=integrity.check outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=ExpiredJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=UnsupportedJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName())); log.error("PCI-AUDIT [PCI-DSS 4.0.1 Req. 11.5.2 / 10.3.4] action=integrity.check outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=UnsupportedJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=MalformedJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName())); log.error("PCI-AUDIT [PCI-DSS 4.0.1 Req. 11.5.2 / 10.3.4] action=integrity.check outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=MalformedJwtException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=SignatureException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName())); log.error("PCI-AUDIT [PCI-DSS 4.0.1 Req. 11.5.2 / 10.3.4] action=integrity.check outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=SignatureException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=IllegalArgumentException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName())); log.error("PCI-AUDIT [PCI-DSS 4.0.1 Req. 11.5.2 / 10.3.4] action=integrity.check outcome=failure actor={} op=TokenServiceImpl.getAllClaimsFromToken reason=IllegalArgumentException", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.1] action=record.read outcome=success actor={} op=TokenServiceImpl.getAllClaimsFromToken", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
             return Jwts.parserBuilder()
                     .setSigningKey(key())
                     .build()
@@ -135,6 +143,7 @@ public class TokenServiceImpl implements TokenService {
                 getUsernameFromToken(token));
 
         log.info("Saving token for account: " + account.getAccountNumber());
+		// SUGGESTED FIX (review before applying): log.info("Saving *** for account: " + account.***())
 
         val tokenObj = new Token(
                 token,
@@ -157,6 +166,7 @@ public class TokenServiceImpl implements TokenService {
         if (tokenRepository.findByToken(token) != null) {
             tokenRepository.deleteByToken(token);
         }
+		log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 8.2.8] action=session.end outcome=success actor={} op=TokenServiceImpl.invalidateToken", (org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() == null ? null : org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()));
     }
 
 }

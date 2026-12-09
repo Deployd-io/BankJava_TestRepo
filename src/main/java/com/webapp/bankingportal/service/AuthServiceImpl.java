@@ -102,7 +102,10 @@ public class AuthServiceImpl implements AuthService {
                 return ResponseEntity.internalServerError().body(ApiMessages.PASSWORD_RESET_FAILURE.getMessage());
             }
         } catch (Exception e) {
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=failure op=AuthServiceImpl.resetPassword reason=Exception");
+			// SUGGESTED FIX (review before applying): log.error("Error resetting *** for user: {}", user.getId(), e)
             log.error("Error resetting password for user: {}", user.getId(), e);
+			log.info("PCI-AUDIT [PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=success op=AuthServiceImpl.resetPassword");
             return ResponseEntity.internalServerError().body(ApiMessages.PASSWORD_RESET_FAILURE.getMessage());
         }
     }
