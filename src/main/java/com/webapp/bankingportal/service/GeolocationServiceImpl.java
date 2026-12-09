@@ -36,6 +36,7 @@ public class GeolocationServiceImpl implements GeolocationService {
             InetAddress.getByName(ip);
 
             log.info("Getting geolocation for IP: {}", ip);
+			// SUGGESTED FIX (review before applying): log.info("Getting *** for ***: {}", ***)
 
             // Call geolocation API
             val url = String.format("%s/%s/?token=%s", apiUrl, ip, apiKey);
@@ -44,6 +45,7 @@ public class GeolocationServiceImpl implements GeolocationService {
 
             if (response == null) {
                 log.error("Failed to get geolocation for IP: {}", ip);
+				// SUGGESTED FIX (review before applying): log.error("Failed to get *** for ***: {}", ***)
                 future.completeExceptionally(new GeolocationException(
                         "Failed to get geolocation for IP: " + ip));
             } else {
@@ -56,6 +58,7 @@ public class GeolocationServiceImpl implements GeolocationService {
 
         } catch (RestClientException e) {
             log.error("Failed to get geolocation for IP: {}", ip, e);
+			// SUGGESTED FIX (review before applying): log.error("Failed to get *** for ***: {}", ***, e)
             future.completeExceptionally(e);
         }
 

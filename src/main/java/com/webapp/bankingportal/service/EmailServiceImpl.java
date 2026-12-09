@@ -39,10 +39,12 @@ public class EmailServiceImpl implements EmailService {
             mailSender.send(message);
 
             log.info("Sent email to {}", to);
+			// SUGGESTED FIX (review before applying): log.info("Sent *** to {}", to)
             future.complete(null);
 
         } catch (MessagingException | MailException e) {
             log.error("Failed to send email to {}", to, e);
+			// SUGGESTED FIX (review before applying): log.error("Failed to send *** to {}", to, e)
             future.completeExceptionally(e);
         }
 

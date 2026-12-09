@@ -18,9 +18,11 @@ import com.webapp.bankingportal.util.ApiMessages;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OtpServiceImpl implements OtpService {
 
     public static final int OTP_ATTEMPTS_LIMIT = 3;
@@ -153,9 +155,11 @@ public class OtpServiceImpl implements OtpService {
     public boolean validateOTP(String accountNumber, String otp) {
         val otpInfo = otpInfoRepository.findByAccountNumberAndOtp(accountNumber, otp);
         if (otpInfo == null) {
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1; PCI-DSS 4.0.1 Req. 8.4.1-8.4.3 / 8.5.1] action=auth.mfa outcome=failure op=OtpServiceImpl.validateOTP reason=InvalidOtpException");
             throw new InvalidOtpException(ApiMessages.OTP_INVALID_ERROR.getMessage());
         }
 
+		log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1; PCI-DSS 4.0.1 Req. 8.4.1-8.4.3 / 8.5.1] action=auth.mfa outcome=success op=OtpServiceImpl.validateOTP");
         return !isOtpExpired(otpInfo);
     }
 
