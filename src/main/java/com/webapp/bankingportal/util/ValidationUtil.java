@@ -33,6 +33,7 @@ public class ValidationUtil {
             return true;
         } catch (AddressException e) {
             log.warn("Invalid email address: {}", identifier);
+			// SUGGESTED FIX (review before applying): log.warn("Invalid *** ***: {}", identifier)
         }
 
         return false;
@@ -65,14 +66,17 @@ public class ValidationUtil {
 
     public static void validatePassword(String password) {
         if (password.length() < 8) {
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2 (crosswalk: NIST IA-2 / AC-7); PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure op=ValidationUtil.validatePassword reason=UserInvalidException7be82e");
             throw new UserInvalidException(ApiMessages.PASSWORD_TOO_SHORT_ERROR.getMessage());
         }
 
         if (password.length() >= 128) {
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2 (crosswalk: NIST IA-2 / AC-7); PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure op=ValidationUtil.validatePassword reason=UserInvalidExceptiond6483d");
             throw new UserInvalidException(ApiMessages.PASSWORD_TOO_LONG_ERROR.getMessage());
         }
 
         if (password.matches(".*\\s.*")) {
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2 (crosswalk: NIST IA-2 / AC-7); PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure op=ValidationUtil.validatePassword reason=UserInvalidException2569a7");
             throw new UserInvalidException(ApiMessages.PASSWORD_CONTAINS_WHITESPACE_ERROR.getMessage());
         }
 
@@ -113,8 +117,10 @@ public class ValidationUtil {
             if (lastCommaIndex > -1) {
                 message.replace(lastCommaIndex, lastCommaIndex + 1, " and");
             }
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2 (crosswalk: NIST IA-2 / AC-7); PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=failure op=ValidationUtil.validatePassword reason=UserInvalidExceptionf68c12");
             throw new UserInvalidException(message.toString());
         }
+		log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2 (crosswalk: NIST IA-2 / AC-7); PCI-DSS 4.0.1 Req. 10.2.1.4 / 8.3.1] action=auth.login outcome=success op=ValidationUtil.validatePassword");
     }
 
     public static void validateUserDetailsNotEmpty(User user) {

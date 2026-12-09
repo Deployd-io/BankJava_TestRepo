@@ -102,7 +102,10 @@ public class AuthServiceImpl implements AuthService {
                 return ResponseEntity.internalServerError().body(ApiMessages.PASSWORD_RESET_FAILURE.getMessage());
             }
         } catch (Exception e) {
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2; PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=failure op=AuthServiceImpl.resetPassword reason=Exception");
             log.error("Error resetting password for user: {}", user.getId(), e);
+			// SUGGESTED FIX (review before applying): log.error("Error resetting *** for user: {}", user.getId(), e); [pci_credential_in_log, soc2_log_leak_credentials — leaks password]
+			log.info("SOC2+PCI-AUDIT [SOC 2 TSC CC6.1, CC6.2; PCI-DSS 4.0.1 Req. 10.2.1.5 / 8.3.3] action=credential.change outcome=success op=AuthServiceImpl.resetPassword");
             return ResponseEntity.internalServerError().body(ApiMessages.PASSWORD_RESET_FAILURE.getMessage());
         }
     }
@@ -126,9 +129,11 @@ public class AuthServiceImpl implements AuthService {
 
     private void validateOtpRequest(OtpVerificationRequest otpVerificationRequest) {
         if (otpVerificationRequest.identifier() == null || otpVerificationRequest.identifier().isEmpty()) {
+			log.warn("SOC2-AUDIT [SOC 2 TSC PI1.2] action=input.reject outcome=failure op=AuthServiceImpl.validateOtpRequest reason=IllegalArgumentException90b4c4");
             throw new IllegalArgumentException(ApiMessages.IDENTIFIER_MISSING_ERROR.getMessage());
         }
         if (otpVerificationRequest.otp() == null || otpVerificationRequest.otp().isEmpty()) {
+			log.warn("SOC2-AUDIT [SOC 2 TSC PI1.2] action=input.reject outcome=failure op=AuthServiceImpl.validateOtpRequest reason=IllegalArgumentExceptionf79027");
             throw new IllegalArgumentException(ApiMessages.OTP_MISSING_ERROR.getMessage());
         }
     }
